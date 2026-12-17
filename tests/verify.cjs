@@ -42,6 +42,33 @@ function checkGame(){
   if(z.mode!=='one')press(Q.c.length+1);
   assert(scene==='answer'&&Q.pass,z.id);
  };
+ // 表示の切り替えと図鑑が進行・採点に干渉しないこと。
+ go('title');const ruby=opt.ruby;press(5);assert.equal(opt.ruby,!ruby);key('ruby');assert.equal(opt.ruby,ruby);
+ const practiceBefore=JSON.stringify(record),saveBefore=read(SAVE,null);
+ press(4);
+ for(let i=0;i<24;i++){
+  assert.equal(galleryId,i);
+  for(let slot of [1,2]){
+   press(slot+2);assert.equal(scene,'sample');const fx=demo.fx,t=demo.e[0];
+   assert.equal(fx.a.k,skill(i,slot));
+   now=fx.t+fx.impact-1;paint();
+   assert.deepEqual(fxState(t,fx).hp,t.max);
+   now=fx.t+fx.last+70;paint();
+   assert.deepEqual(fxState(t,fx).hp,t.hp);
+   now+=1500;animateSample();assert.equal(scene,'gallery')
+  }
+  press(0)
+ }
+ press(2);assert.equal(scene,'title');assert.equal(JSON.stringify(record),practiceBefore);assert.deepEqual(read(SAVE,null),saveBefore);
+ S=fresh();buildMap();talk('7:ぼくの 名前は いっしん。|5:また あした。',()=>{});
+ const first=D.lines[0];key('ruby');assert.equal(first,D.lines[D.i]);key('ruby');
+ assert(first.rows.flat().some(r=>r.str==='名前'&&r.r==='なまえ'));
+ S=D=null;go('title');
+ for(let z of banks.flat().filter(q=>q.f>=8)){
+  for(let s of [...z.p.split('|'),...(z.f===13?[]:z.c)])for(let a of readRow(s).groups)
+    assert(a.r||!/[一-龯]/.test(a.word),'Missing reading '+a.word)
+ }
+ console.log('Furigana and 48 gallery actions OK');
  for(let band of [0,1]){
   opt.band=band;
   let questions=banks[band];
@@ -50,6 +77,7 @@ function checkGame(){
   assert(bankSizes[band].length>=16&&bankSizes[band].every(Boolean));
   for(let question of questions){
    beginQuiz(6,(hits,n)=>{assert.equal(hits,n);study()},[question]);
+   if(question===questions[0]){const before=Q;key('ruby');assert.equal(Q,before);key('ruby')}
    correct();press(0);
   }
   for(let i=0;i<forms.length;i++){
